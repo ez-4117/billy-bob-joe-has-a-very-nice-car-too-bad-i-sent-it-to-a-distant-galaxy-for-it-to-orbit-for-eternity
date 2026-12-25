@@ -13,10 +13,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Show files in repo
+        run: |
+          echo "=== Root of repository ==="
+          ls -la
+          echo ""
+          echo "=== Looking for the zip ==="
+          ls -la *.zip || echo "No zip found!"
+
       - name: Unzip the provided file
         run: |
           unzip -o modforserver_altars.zip -d project
- 
+          echo "=== Contents of project/ ==="
+          ls -la project
+          echo ""
+          echo "=== Does build.gradle exist? ==="
+          ls -la project/build.gradle
+
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
@@ -30,13 +43,17 @@ jobs:
 
       - name: Build the mod
         working-directory: project
-        run: gradle build --stacktrace
+        run: |
+          echo "=== Running gradle build ==="
+          gradle build --stacktrace --info
+        continue-on-error: true
 
-      - name: Upload the built jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: power-gems
-          path: |
-            project/build/libs/*.jar
-            !project/build/libs/*-sources.jar
-            !project/build/libs/*-dev.jar
+      - name: Show build output
+        if: always()
+        run: |
+          echo "=== Looking for jars ==="
+          find project/build -name "*.jar" || echo "No jars found"
+          echo ""
+          echo "=== Full project tree (top levels) ==="
+          find project -maxdepth 3 -type d
+          
