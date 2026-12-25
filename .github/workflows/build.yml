@@ -1,32 +1,45 @@
-ame: Build mod
+name: build
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Download zip
+        run: |
+          # ← Replace this link with your actual zip download URL
+          curl -L -o mod.zip "ZIP_URL"
+          
+      - name: Unzip
+        run: |
+          unzip -o* -d project
+          ls -la project
 
-      - name: Unzip the mod
-        run: unzip -o *.zip -d mod
-
-      - uses: actions/setup-java@v4
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.8.2'
+          gradle-version: 9.8.0
 
       - name: Build
-        working-directory: mod
+        working-directory: project
         run: gradle build --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
         with:
-          name: mod-jar
-          path: mod/build/libs/*.jar
+          name: power-gems
+          path: |
+            project/build/libs/*.jar
+            !project/build/libs/*-sources.jar
+            !project/build/libs/*-dev.jar
