@@ -10,14 +10,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download zip
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip the provided file
         run: |
-          # ← Replace this link with your actual zip download URL
-          curl -L -o mod.zip "ZIP_URL"
-          
-      - name: Unzip
-        run: |
-          unzip -o* -d project
+          unzip -o modforserver_altars.zip -d project
+          echo "=== Contents after unzip ==="
           ls -la project
 
       - name: Set up JDK 25
@@ -31,11 +30,11 @@ jobs:
         with:
           gradle-version: 9.8.0
 
-      - name: Build
+      - name: Build the mod
         working-directory: project
         run: gradle build --stacktrace
 
-      - name: Upload mod jar
+      - name: Upload the built jar
         uses: actions/upload-artifact@v4
         with:
           name: power-gems
